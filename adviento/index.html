@@ -431,6 +431,32 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
       s.onchange = () => { CONFIG[k] = k === "nieve" ? s.value === "true" : s.value; if (k === "abierta") document.body.dataset.abierta = s.value; if (k === "puertas") render(); if (k === "fondo" || k === "nieve") fondo(); };
       l.appendChild(s); p.appendChild(l);
     }
+    const copiar = document.createElement("button");
+    copiar.textContent = "Copiar enlace para OBS";
+    const enlace = document.createElement("input");
+    enlace.readOnly = true;
+    enlace.hidden = true;
+    enlace.setAttribute("aria-label", "Enlace para la fuente Navegador de OBS");
+    const estado = document.createElement("span");
+    estado.setAttribute("role", "status");
+    p.addEventListener("change", () => { enlace.hidden = true; estado.textContent = ""; });
+    copiar.onclick = async () => {
+      const url = new URL(location.href);
+      url.search = "";
+      url.hash = "";
+      for (const k of Object.keys(op)) url.searchParams.set(k, CONFIG[k]);
+      if (CONFIG.fondo === "transparente") url.searchParams.set("obs", "1");
+      enlace.value = url.href;
+      enlace.hidden = false;
+      try {
+        await navigator.clipboard.writeText(url.href);
+        estado.textContent = "Enlace copiado para OBS.";
+      } catch {
+        enlace.focus(); enlace.select();
+        estado.textContent = "Presiona Ctrl+C para copiar.";
+      }
+    };
+    p.append(copiar, enlace, estado);
     const editor = document.createElement("a");
     editor.href = "editor.html"; editor.textContent = "Editar recompensas";
     editor.style.color = "#ffe2aa"; p.appendChild(editor);
