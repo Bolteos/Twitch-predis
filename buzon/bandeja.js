@@ -1,0 +1,48 @@
+async function iniciarDespacho() {
+  const storage='bunny-express-post-owner-v1';
+  const imported=location.hash.slice(1);
+  let owner=/^admin-[a-f0-9]{64}$/.test(imported)?imported.slice(6):localStorage.getItem(storage);
+  if(!/^[a-f0-9]{64}$/.test(owner||'')) owner=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
+  if(imported.startsWith('admin-')) history.replaceState(null,'',location.pathname+location.search);
+  localStorage.setItem(storage,owner);
+  const {room,screen}=await postal('register',{},owner);
+  roomPublico=room;clavePantalla=screen;
+  const admin=new URL(location.href);admin.hash='admin-'+owner;
+  $('respaldo').value=admin.href;refreshDesign();
+  let limit=100, loading=false;
+  const states={'pendiente':'Pendiente','en cola':'En cola','en pantalla':'En pantalla','mostrada':'Mostrada'};
+  async function refresh(){
+    if(loading)return;
+    loading=true;
+    try{
+      const all=[];let batch;
+      do {
+        batch=await postal('list',{room,before:all.at(-1)?.seq},owner);
+        all.push(...batch);
+      }while(batch.length===100 && all.length<limit);
+      $('mas').hidden=batch.length<100;
+      const fragment=document.createDocumentFragment();
+      for(const letter of all){
+        const card=document.createElement('section'),heading=document.createElement('h3'),msg=document.createElement('p'),state=document.createElement('small');
+        heading.textContent=letter.nombre;msg.textContent=letter.mensaje;
+        state.textContent=new Date(letter.received).toLocaleString('es-CL')+' · '+states[letter.state];
+        card.append(state,heading,msg);
+        if(letter.state==='pendiente'){
+          const button=document.createElement('button');button.textContent='Lanzar en OBS';
+          button.onclick=async()=>{
+            button.disabled=true;
+            try{await postal('launch',{room,id:letter.id},owner);button.textContent='En cola';await refresh();}
+            catch{button.disabled=false;$('estadoBandeja').textContent='No se confirmó el lanzamiento. Actualiza la bandeja.';}
+          };card.append(button);
+        }
+        fragment.append(card);
+      }
+      $('cartas').replaceChildren(fragment);
+      $('estadoBandeja').textContent=all.length?'Actualizada · '+all.length+' carta'+(all.length===1?'':'s'):'Aún no hay cartas. Comparte el enlace para escribir y aparecerán aquí.';
+    }catch{$('estadoBandeja').textContent='Conexión interrumpida. Reintentando…';}
+    finally{loading=false;}
+  }
+  $('mas').onclick=()=>{limit+=100;refresh();};
+  await refresh();setInterval(refresh,5000);
+}
+iniciarDespacho().catch(()=>{$('estadoBandeja').textContent='No se pudo abrir la bandeja. Recarga la página para reintentar.';});

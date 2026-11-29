@@ -1,0 +1,13 @@
+.despacho{background:radial-gradient(ellipse at top right,#42303f,transparent 65%),#10261e;color:#f7ecd5}
+.despacho header{border-color:#705e48;color:#eedbb6}.despacho main{padding-top:24px}
+.despacho .mast{position:relative;isolation:isolate;overflow:hidden;background:#26212b;border:1px solid #96774e;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:clamp(20px,4vw,52px);margin-bottom:24px}
+.despacho .mast:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#18121bf2,#261724aa 54%,#2c1d2380),url(arte/vagon.webp) center 47%/cover}
+.despacho .mast h1{font-size:clamp(2.6rem,6vw,5.8rem);color:#fff1da}.despacho .mast p{color:#f1e1d1;margin:10px 0}.despacho .mast small{color:#e4c9ef}
+.despacho figure{flex:none;text-align:center;margin:0;color:#f6d9a4;font:italic 19px Georgia,serif}
+.despacho figure img{display:block;width:clamp(72px,10vw,140px);aspect-ratio:1;border:3px double #d9b678;object-fit:cover;border-radius:50%;margin-bottom:5px}
+.despacho .spread{gap:22px;align-items:stretch}.despacho article{background:#faf2e0;color:#302b26;padding:clamp(18px,2.4vw,30px);border-top:5px solid #854257}
+.despacho .ticket{display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(ellipse at 50% 45%,#49534a,#183b30 65%,#14291f)}
+.despacho .ticket iframe{min-height:280px;flex:1}.despacho .tickethead{color:#e8d9af}
+@media(max-width:480px){.despacho .mast{gap:8px;padding:16px}.despacho figure img{width:66px}.despacho figure{font-size:15px}}
+.inbox{padding:clamp(18px,3vw,36px);margin:0 0 24px;background:#fff7e8;color:#273b33;border-top:4px solid #97516a}
+.inbox details{margin-top:15px}.inbox summary{cursor:pointer}.inbox h3{font:700 1.4rem Georgia,serif;margin:.4em 0}.inbox #cartas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:18px;max-height:520px;overflow:auto}.inbox #cartas section{padding:16px;border:1px solid #cdbb9e;background:#fffdf6;overflow-wrap:anywhere}.inbox #cartas p{white-space:pre-wrap}

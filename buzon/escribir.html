@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cartas para AssagiVT · Bunny Express</title><link rel="stylesheet" href="estacion.css"><link rel="stylesheet" href="ventanilla.css"></head>
+<body class="vagon"><header class="barra"><b>✦ &nbsp; BUNNY EXPRESS</b><span>Estación Polar &nbsp; / &nbsp; AssagiVT</span></header>
+<main class="ventanilla">
+<section class="viaje" aria-labelledby="destino"><div class="ventana"><img src="arte/vagon.webp" alt="Conejitos del Bunny Express viajando en el vagón navideño" class="paisaje"></div>
+<div class="pasaje"><div class="retrato"><img src="arte/assagi.webp" alt="AssagiVT con su gorra de maquinista y su lazo lila"></div><div><small>LA MAQUINISTA</small><h2 id="destino">AssagiVT</h2></div></div>
+<div class="ruta"><span>Bunny Express</span><i aria-hidden="true">✦</i><span>Polo Norte</span></div></section>
+<section class="escritorio"><small>CORRESPONDENCIA DE NAVIDAD</small><h1>Una carta para <em>Assagi.</em></h1>
+<p class="intro">Toma asiento, conejito. Escribe tu mensaje para que Assagi lo abra a bordo del Bunny Express.</p>
+<form><label for="nombre">Tu nombre o apodo</label><input id="nombre" maxlength="40" required autocomplete="nickname" placeholder="Firma tu carta">
+<label for="mensaje">Tu mensaje (hasta 500 caracteres, aparte de tu nombre)</label><textarea id="mensaje" maxlength="500" required rows="5" placeholder="Querida Assagi…"></textarea><div class="count"><output id="cuenta">0 / 500</output></div>
+<button id="send" type="submit">Sellar y enviar carta</button><p role="status" id="info"></p>
+<details><summary>Entregar la carta por privado</summary><button type="button" id="manual">Copiar carta</button><button type="button" id="replay">Crear enlace de reproducción</button><textarea aria-label="Carta para copiar" id="codigo" hidden readonly rows="3"></textarea></details>
+</form></section></main><script src="peerjs.min.js"></script><script src="plataforma.js"></script><script src="correo.js"></script></body></html>

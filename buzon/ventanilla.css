@@ -1,0 +1,17 @@
+@font-face{font-family:Caveat;src:url(fuentes/Caveat-Bold.ttf);font-weight:700;font-display:swap}
+.vagon{min-height:100vh;background:radial-gradient(ellipse at 8% 75%,#332531,transparent 52%),linear-gradient(135deg,#13251e,#0c1e19 54%,#23151e);color:#f3e5c9}
+.barra{border-color:#86744f;color:#f4e2b6}.barra b{letter-spacing:.2em}
+.ventanilla{width:min(1120px,93vw);padding:0;margin:clamp(20px,5vw,64px) auto;display:grid;grid-template-columns:.95fr 1.12fr;align-items:stretch;border:1px solid #af925d;box-shadow:0 25px 75px #050d09a8}
+.viaje{position:relative;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;background:#211822;overflow:hidden;min-height:460px}
+.ventana{position:absolute;inset:0;z-index:-1;background:linear-gradient(#1f2644,#766086);overflow:hidden}
+.paisaje{width:100%;height:100%;object-fit:cover;object-position:47% center}
+.ventana:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 49%,#1b0c1ccb 73%,#170f19 100%)}
+.pasaje{display:flex;align-items:center;gap:18px;margin:24px 7% 8px}.retrato{background:#09090b;border:2px solid #d0ad72;border-radius:50%;padding:3px;box-shadow:0 0 0 3px #392531,0 0 0 4px #907151;width:clamp(82px,9vw,116px);aspect-ratio:1;flex:none}
+.retrato img{width:100%;height:100%;object-fit:cover;border-radius:50%}.pasaje small{color:#e4c4ec}.pasaje h2{color:#fff2d6;margin:3px 0}.ruta{display:flex;align-items:center;gap:10px;margin:12px 7% 25px;color:#e9d7be;font:italic 16px Georgia,serif}.ruta i{display:flex;align-items:center;flex:1;gap:5px;color:#c5a36a}.ruta i:before,.ruta i:after{content:"";flex:1;border-top:1px solid #b19870}
+.escritorio{position:relative;background:linear-gradient(125deg,#fffbef,#f4e8d5);color:#302825;padding:clamp(24px,4vw,55px);border-top:6px solid #803347}
+.escritorio h1{font:normal clamp(2.7rem,5vw,4.5rem)/1 Georgia,serif;letter-spacing:-.065em;margin:12px 0}.escritorio h1 em{color:#85344b}
+.escritorio .intro{color:#604d4a;max-width:40ch}.escritorio form{border-top:1px solid #cab899}.escritorio label{margin:15px 0 6px}.escritorio textarea{resize:vertical}
+.escritorio #mensaje{font:700 23px/1.35 Caveat,cursive;background:repeating-linear-gradient(#fffbf1 0 30px,#dfd2bb 30px 31px);background-origin:content-box}
+.escritorio #send{width:100%}.escritorio #info{color:#633345}
+.escritorio details{border-top:1px solid #cebea5;margin-top:16px;padding-top:12px}.escritorio summary{cursor:pointer;color:#654650}.escritorio details button{font-size:.92rem;text-decoration:underline;color:#753344;background:transparent}
+@media(max-width:720px){.ventanilla{grid-template-columns:1fr;margin:18px auto}.viaje{min-height:240px}.paisaje{object-position:50% 50%}.pasaje{margin:15px 6% 0}.retrato{width:75px}.ruta{margin:6px 6% 12px}.barra span{display:none}}
