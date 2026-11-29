@@ -117,8 +117,8 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
 @keyframes llu{to{transform:translate(var(--dx),115vh) rotate(var(--rot))}}
 
 /* ---------- Reiniciar y panel de prueba ---------- */
-#reset{position:fixed;right:1vmin;bottom:1vmin;z-index:20;opacity:0;transition:opacity .2s;border:0;border-radius:2vmin;padding:1vmin 1.6vmin;background:#b3202e;color:#fff;font:700 max(14px,2vmin) sans-serif;cursor:pointer}
-#reset:hover,.demo #reset{opacity:1}
+#reset{position:absolute;pointer-events:none;right:1vmin;bottom:1vmin;z-index:20;opacity:0;transition:opacity .2s;border:0;border-radius:2vmin;padding:1vmin 1.6vmin;background:#b3202e;color:#fff;font:700 max(14px,2vmin) sans-serif;cursor:pointer}
+.grid .box:nth-child(25):hover ~ #reset,#reset:hover,#reset:focus-visible,#reset.confirmando,.demo #reset{opacity:1;pointer-events:auto}
 #demo{position:fixed;left:6px;top:6px;z-index:20;display:grid;gap:4px;padding:8px;background:rgba(0,0,0,.65);color:#fff;font:12px sans-serif;border-radius:8px;user-select:auto}
 #demo select{font:12px sans-serif}
 @media (prefers-reduced-motion:reduce){.card,.card img,.bit,.copo,.box *{animation:none}}
@@ -166,7 +166,7 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
 <div id="fondo"></div><div id="nieve"></div>
 <div class="grid" id="grid"></div>
 <div id="premio"><div class="card" id="card"></div></div>
-<button id="reset" title="Reiniciar todas las puertas">↺</button>
+<button id="reset" title="Reiniciar todas las puertas (R dos veces)">↺ Reiniciar</button>
 
 <script src="config.js"></script>
 <script src="recompensas.js"></script>
@@ -260,6 +260,7 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
       };
       grid.appendChild(b);
     }
+    grid.appendChild(rb);
   }
 
   function fondo() {
@@ -404,10 +405,25 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
   }
   const rb = $("reset"); let conf = 0;
   if (!CONFIG.botonReiniciar) rb.style.display = "none";
+  function cancelarConfirmacion() {
+    clearTimeout(conf);
+    conf = 0;
+    rb.classList.remove("confirmando");
+    rb.textContent = "↺ Reiniciar";
+  }
   rb.onclick = () => {
-    if (!conf) { rb.textContent = "¿Seguro? Clic otra vez"; conf = setTimeout(() => { conf = 0; rb.textContent = "↺"; }, 3000); }
-    else { clearTimeout(conf); conf = 0; rb.textContent = "↺"; reiniciar(); }
+    if (conf) { cancelarConfirmacion(); reiniciar(); return; }
+    rb.textContent = "¿Reiniciar todo? Pulsa otra vez";
+    rb.classList.add("confirmando");
+    conf = setTimeout(cancelarConfirmacion, 3000);
   };
+  document.addEventListener("keydown", e => {
+    if (!CONFIG.botonReiniciar || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.key.toLowerCase() !== "r") return;
+    if (e.target.closest?.("input,select,textarea,[contenteditable=true]")) return;
+    if (premio.classList.contains("on")) return;
+    e.preventDefault();
+    rb.click();
+  });
 
   if (CONFIG.panelPrueba || P.has("demo")) {
     document.body.classList.add("demo");
