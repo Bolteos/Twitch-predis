@@ -3,6 +3,9 @@ const storageKey = 'bunny-post-station-' + location.pathname;
 let roomPublico,clavePantalla;
 const controls = ['diseno','efecto','saludo','fuente','color'].map($);
 function address(file, demo = false) {
+  if (file === 'escribir.html' && !demo) {
+    return roomPublico ? 'https://correo-assagivt-bunny-express.alightcape5.chatgpt.site/Assagi-Buzon/' + roomPublico.slice(0,16) : '';
+  }
   const url = new URL(file, location.href);
   if (demo) url.searchParams.set('demo','');
   else {
