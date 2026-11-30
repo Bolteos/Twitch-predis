@@ -10,7 +10,7 @@ async function iniciarDespacho() {
   const admin=new URL(location.href);admin.hash='admin-'+owner;
   $('respaldo').value=admin.href;refreshDesign();
   let limit=100, loading=false;
-  const states={'pendiente':'Pendiente','en cola':'En cola','en pantalla':'En pantalla','mostrada':'Mostrada'};
+  const states={'pendiente':'Pendiente','en cola':'En cola','en pantalla':'En pantalla','mostrada':'Mostrada','ocultando':'Cerrando en OBS'};
   async function refresh(){
     if(loading)return;
     loading=true;
@@ -27,12 +27,13 @@ async function iniciarDespacho() {
         heading.textContent=letter.nombre;msg.textContent=letter.mensaje;
         state.textContent=new Date(letter.received).toLocaleString('es-CL')+' · '+states[letter.state];
         card.append(state,heading,msg);
-        if(letter.state==='pendiente'){
-          const button=document.createElement('button');button.textContent='Lanzar en OBS';
+        if(['pendiente','mostrada','en pantalla'].includes(letter.state)){
+          const hide=letter.state==='en pantalla';
+          const button=document.createElement('button');button.textContent=hide?'Ocultar en OBS':letter.state==='mostrada'?'Volver a mostrar en OBS':'Lanzar en OBS';
           button.onclick=async()=>{
             button.disabled=true;
-            try{await postal('launch',{room,id:letter.id},owner);button.textContent='En cola';await refresh();}
-            catch{button.disabled=false;$('estadoBandeja').textContent='No se confirmó el lanzamiento. Actualiza la bandeja.';}
+            try{await postal(hide?'hide':'launch',{room,id:letter.id,lease:letter.lease},owner);button.textContent=hide?'Cerrando…':'En cola';await refresh();}
+            catch{button.disabled=false;$('estadoBandeja').textContent='No se confirmó la acción. Actualiza la bandeja.';}
           };card.append(button);
         }
         fragment.append(card);
@@ -43,6 +44,6 @@ async function iniciarDespacho() {
     finally{loading=false;}
   }
   $('mas').onclick=()=>{limit+=100;refresh();};
-  await refresh();setInterval(refresh,5000);
+  await refresh();setInterval(refresh,2000);
 }
 iniciarDespacho().catch(()=>{$('estadoBandeja').textContent='No se pudo abrir la bandeja. Recarga la página para reintentar.';});

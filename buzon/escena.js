@@ -129,7 +129,7 @@
     letter.style.zIndex = '';
   }
 
-  async function animate(data, settings) {
+  async function animate(data, settings, closeSignal) {
     const effect = data.efecto || new URLSearchParams(location.search).get('efecto') || 'escritura';
     if (!frame) throw new Error('Primero inicia el buzón.');
     const view = frame, letter = view.querySelector('.be-letter');
@@ -153,6 +153,10 @@
     fitMessage(view, letter, body, message);
     await openLetter(view, letter);
     letter.classList.remove('be-paper-in-transit');
+    const closed = closeSignal && new Promise(resolve => {
+      if(closeSignal.aborted)resolve();
+      else closeSignal.addEventListener('abort',resolve,{once:true});
+    });
     try {
       const text = message;
       body.setAttribute('aria-label', text);
@@ -174,21 +178,23 @@
           word.textContent = token;
           ink.append(word);
         }
-        await wait(Math.max(0, words - 1) * 70 + 450);
+        if(!closed)await wait(Math.max(0, words - 1) * 70 + 450);
       } else if (effect === 'tinta') {
         ink.textContent = text;
         ink.className = 'be-tinta';
-        await wait(1400);
+        if(!closed)await wait(1400);
       }
       else {
         const line = document.createTextNode('');
         ink.append(line);
         for (const glyph of letters) {
+          if(closeSignal?.aborted)break;
           line.appendData(glyph);
           await wait(/[.!?…]/u.test(glyph) ? 150 : /[,\n]/u.test(glyph) ? 90 : 34);
         }
       }
-      await wait(5000 + text.split(/\s+/u).length * 170);
+      if(closed)await closed;
+      else await wait(5000 + text.split(/\s+/u).length * 170);
     } finally {
       view.classList.add('be-done');
       await wait(800);
@@ -197,8 +203,8 @@
       await wait(600);
     }
   }
-  function mostrar(data, settings = new URLSearchParams(location.search)) {
-    queue = queue.catch(() => {}).then(() => animate(data, settings));
+  function mostrar(data, settings = new URLSearchParams(location.search), closeSignal) {
+    queue = queue.catch(() => {}).then(() => animate(data, settings, closeSignal));
     return queue;
   }
   window.Buzon = { iniciar, mostrar };

@@ -10,14 +10,27 @@ async function postal(action, payload, key) {
 const pausePostal=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function recibirPantalla(room,key) {
   Buzon.iniciar(document.getElementById('stage'));
-  let finished=null;
+  let visible=null;
+  async function closeVisible(){
+    if(!visible)return;
+    visible.close();
+    await visible.animation;
+    visible=null;
+  }
   for (;;) {
     try {
-      if(finished){await postal('done',{room,id:finished.id,lease:finished.lease},key);finished=null;}
-      const letter=await postal('next',{room},key);
-      if(letter){await Buzon.mostrar(letter);finished=letter;continue;}
+      const letter=await postal('display',{room},key);
+      if(visible && visible.lease!==letter?.lease)await closeVisible();
+      if(letter?.state==='ocultando'){
+        await closeVisible();
+        await postal('done',{room,id:letter.id,lease:letter.lease},key);
+      }else if(letter && !visible){
+        const controller=new AbortController();
+        visible={lease:letter.lease,close:()=>controller.abort(),
+          animation:Buzon.mostrar(letter,new URLSearchParams(location.search),controller.signal)};
+      }
     } catch {}
-    await pausePostal(2400);
+    await pausePostal(1200);
   }
 }
 function escribirBandeja(room) {
