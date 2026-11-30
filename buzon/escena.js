@@ -145,7 +145,8 @@
     ending.textContent=(settings.get('despedida') ?? '¡Feliz Navidad!').slice(0,80);
     ending.hidden=!ending.textContent.trim();
     ending.style.overflowWrap='anywhere';
-    for(const [el,key] of [[greeting,'colorSaludo'],[ending,'colorFinal']]){
+    const signature=letter.querySelector('.be-from');
+    for(const [el,key] of [[greeting,'colorSaludo'],[ending,'colorFinal'],[signature,'colorFirma']]){
       const value=settings.get(key);
       el.style.color=/^#[a-f0-9]{6}$/i.test(value)?value:'';
     }
@@ -156,7 +157,7 @@
     body.style.fontFamily = fonts.get(settings.get('fuente')) || fonts.get('caveat');
     const color = settings.get('color');
     body.style.color = /^#[a-f0-9]{6}$/i.test(color) ? color : '#4b2e1e';
-    letter.querySelector('.be-from').textContent = '— ' + (String(data.nombre || '').trim() || 'Alguien especial');
+    signature.textContent = '— ' + (String(data.nombre || '').trim() || 'Alguien especial');
 
     const message = String(data.mensaje || '').trim();
     await Promise.all(['500 42px Caveat','700 44px Caveat','700 48px "Mountains of Christmas"'].map(font => document.fonts.load(font)));

@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const storageKey = 'bunny-post-station-' + location.pathname;
 let roomPublico,clavePantalla;
-const controls = ['diseno','efecto','saludo','fuente','color','tamano','colorSaludo','despedida','colorFinal'].map($);
+const controls = ['diseno','efecto','saludo','fuente','color','tamano','colorSaludo','despedida','colorFinal','colorFirma'].map($);
 function address(file, demo = false) {
   if (file === 'escribir.html' && !demo) {
     return roomPublico ? 'https://correo-assagivt-bunny-express.alightcape5.chatgpt.site/Assagi-Buzon/' + roomPublico.slice(0,16) : '';
