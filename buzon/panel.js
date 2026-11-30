@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const storageKey = 'bunny-post-station-' + location.pathname;
 let roomPublico,clavePantalla;
-const controls = ['diseno','efecto','saludo','fuente','color'].map($);
+const controls = ['diseno','efecto','saludo','fuente','color','tamano','colorSaludo','despedida','colorFinal'].map($);
 function address(file, demo = false) {
   if (file === 'escribir.html' && !demo) {
     return roomPublico ? 'https://correo-assagivt-bunny-express.alightcape5.chatgpt.site/Assagi-Buzon/' + roomPublico.slice(0,16) : '';
@@ -29,7 +29,10 @@ for (const control of controls) {
 function refreshDesign() {
   $('overlay').value = address('obs.html');
   $('writer').value = $('write').href = address('escribir.html');
-  document.querySelector('iframe').src = address('obs.html', true);
+  $('px').value=$('tamano').value+' px';
+  const iframe=document.querySelector('iframe'),url=address('obs.html',true);
+  if(iframe.src!==url)iframe.src=url;
+
 }
 
 refreshDesign();
@@ -39,4 +42,22 @@ document.querySelectorAll('[data-copy]').forEach(button => button.onclick = asyn
   try { await navigator.clipboard.writeText(input.value); $('info').textContent = 'Enlace copiado.'; }
   catch { input.select(); $('info').textContent = 'Pulsa Ctrl+C para copiar el enlace seleccionado.'; }
 });
+let previewOpen=false;
+const frame=document.querySelector('iframe');
+const preview=()=>{
+  frame.contentWindow.postMessage({type:'vista-carta',mensaje:$('textoPrueba').value},location.origin);
+};
+frame.addEventListener('load',()=>{if(previewOpen)preview();});
+$('ver').onclick=()=>{previewOpen=true;preview();};
+$('textoPrueba').oninput=()=>{
+  $('cuentaPrueba').value=$('textoPrueba').value.length+' / 500';
+  if(previewOpen)preview();
+};
+$('larga').onclick=()=>{
+  const ejemplo='Querida Assagi, desde la ventana del Bunny Express veo las luces del bosque y los primeros copos de nieve. Gracias por compartir este viaje con todos los conejitos. ';
+  $('textoPrueba').value=(ejemplo.repeat(4)).slice(0,499)+'❄';
+  $('textoPrueba').oninput();$('ver').click();
+};
+$('tamano').oninput=()=>{$('px').value=$('tamano').value+' px';};
+$('demo').addEventListener('click',()=>{previewOpen=false;});
 $('demo').onclick = () => document.querySelector('iframe').contentWindow.postMessage('probar-carta','*');

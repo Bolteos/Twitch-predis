@@ -11,6 +11,14 @@ async function iniciarDespacho() {
   $('respaldo').value=admin.href;refreshDesign();
   let limit=100, loading=false;
   const states={'pendiente':'Pendiente','en cola':'En cola','en pantalla':'En pantalla','mostrada':'Mostrada','ocultando':'Cerrando en OBS'};
+  let newest=0;
+  $('limpiar').onclick=async()=>{
+    const through=newest;
+    if(!through || !confirm('¿Eliminar todas las cartas actuales de esta bandeja, incluidas las mostradas y en cola? Esta acción es permanente.'))return;
+    $('limpiar').disabled=true;
+    try{await postal('clear',{room,through},owner);await refresh();}
+    catch{$('estadoBandeja').textContent='No se confirmó la limpieza. Revisa la bandeja antes de reintentar.';}
+  };
   async function refresh(){
     if(loading)return;
     loading=true;
@@ -20,6 +28,8 @@ async function iniciarDespacho() {
         batch=await postal('list',{room,before:all.at(-1)?.seq},owner);
         all.push(...batch);
       }while(batch.length===100 && all.length<limit);
+      newest=all[0]?.seq || 0;
+      $('limpiar').disabled=!newest;
       $('mas').hidden=batch.length<100;
       const fragment=document.createDocumentFragment();
       for(const letter of all){

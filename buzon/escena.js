@@ -60,12 +60,18 @@
     fit();
   }
 
-  function fitMessage(view, letter, body, text) {
+  function fitMessage(view, letter, body, text, settings) {
     body.style.height = '';
     body.style.maxHeight = 'none';
     body.style.whiteSpace = 'pre-wrap';
     body.textContent = text;
-    let size = text.length > 260 ? 34 : 42;
+    const requested=Number(settings.get('tamano'));
+    const custom=Number.isFinite(requested) && requested>=24 && requested<=72;
+    let size=custom ? Math.round(requested) : text.length > 260 ? 34 : 42;
+    letter.style.width=custom?'96%':'';
+    letter.style.padding=custom?'16px 28px':'';
+    body.style.lineHeight=custom?'1.15':'';
+
     const available = view.clientHeight - 32;
     while (true) {
       body.style.fontSize = size + 'px';
@@ -129,14 +135,20 @@
     letter.style.zIndex = '';
   }
 
-  async function animate(data, settings, closeSignal) {
-    const effect = data.efecto || new URLSearchParams(location.search).get('efecto') || 'escritura';
-    if (!frame) throw new Error('Primero inicia el buzón.');
+  async function prepararCarta(data,settings){
     const view = frame, letter = view.querySelector('.be-letter');
     const body = letter.querySelector('.be-message');
     const greeting = letter.querySelector('.be-saludo');
     greeting.textContent = (settings.get('saludo') ?? 'Querido streamer,').slice(0,60);
     greeting.hidden = !greeting.textContent.trim();
+    const ending=letter.querySelector('.be-desp');
+    ending.textContent=(settings.get('despedida') ?? '¡Feliz Navidad!').slice(0,80);
+    ending.hidden=!ending.textContent.trim();
+    ending.style.overflowWrap='anywhere';
+    for(const [el,key] of [[greeting,'colorSaludo'],[ending,'colorFinal']]){
+      const value=settings.get(key);
+      el.style.color=/^#[a-f0-9]{6}$/i.test(value)?value:'';
+    }
     const fonts = new Map([
       ['caveat','Caveat, cursive'], ['navidad','"Mountains of Christmas", cursive'],
       ['georgia','Georgia, serif'], ['arial','Arial, sans-serif']
@@ -148,9 +160,21 @@
 
     const message = String(data.mensaje || '').trim();
     await Promise.all(['500 42px Caveat','700 44px Caveat','700 48px "Mountains of Christmas"'].map(font => document.fonts.load(font)));
-    letter.classList.add('be-paper-in-transit');
+
     letter.hidden = false;
-    fitMessage(view, letter, body, message);
+    fitMessage(view, letter, body, message, settings);
+    return {view,letter,body,message};
+  }
+  async function vistaPrevia(data){
+    const {letter,body,message}=await prepararCarta(data,new URLSearchParams(location.search));
+    letter.classList.remove('be-paper-in-transit');
+    body.textContent=message;
+  }
+  async function animate(data, settings, closeSignal) {
+    const effect = data.efecto || new URLSearchParams(location.search).get('efecto') || 'escritura';
+    if (!frame) throw new Error('Primero inicia el buzón.');
+    frame.querySelector('.be-letter').classList.add('be-paper-in-transit');
+    const {view,letter,body,message}=await prepararCarta(data,settings);
     await openLetter(view, letter);
     letter.classList.remove('be-paper-in-transit');
     const closed = closeSignal && new Promise(resolve => {
@@ -207,5 +231,5 @@
     queue = queue.catch(() => {}).then(() => animate(data, settings, closeSignal));
     return queue;
   }
-  window.Buzon = { iniciar, mostrar };
+  window.Buzon = { iniciar, mostrar, vistaPrevia };
 })();

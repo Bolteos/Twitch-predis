@@ -11,3 +11,6 @@
 @media(max-width:480px){.despacho .mast{gap:8px;padding:16px}.despacho figure img{width:66px}.despacho figure{font-size:15px}}
 .inbox{padding:clamp(18px,3vw,36px);margin:0 0 24px;background:#fff7e8;color:#273b33;border-top:4px solid #97516a}
 .inbox details{margin-top:15px}.inbox summary{cursor:pointer}.inbox h3{font:700 1.4rem Georgia,serif;margin:.4em 0}.inbox #cartas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:18px;max-height:520px;overflow:auto}.inbox #cartas section{padding:16px;border:1px solid #cdbb9e;background:#fffdf6;overflow-wrap:anywhere}.inbox #cartas p{white-space:pre-wrap}
+
+.pruebas{padding:0 18px 18px}.pruebas textarea{width:100%;box-sizing:border-box}.pruebas output{display:block}.pruebas button{margin:6px 6px 0 0}
+.despacho .ticket{align-self:start}.despacho .ticket iframe{flex:none;width:100%;height:auto;min-height:0;aspect-ratio:16/9}

@@ -18,7 +18,12 @@ function startReceiver() {
   if (new URLSearchParams(location.search).has('demo')) {
     let playing = false;
     addEventListener('message', async event => {
-      if (event.source !== parent || event.data !== 'probar-carta' || playing) return;
+      if(event.source!==parent || playing)return;
+      if(event.data?.type==='vista-carta'){
+        await Buzon.vistaPrevia({nombre:sample.nombre,mensaje:String(event.data.mensaje||sample.mensaje).slice(0,500)});
+        return;
+      }
+      if(event.data!=='probar-carta')return;
       playing = true;
       try { await Buzon.mostrar(sample); } finally { playing = false; }
     });
